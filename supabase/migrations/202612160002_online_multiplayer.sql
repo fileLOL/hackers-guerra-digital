@@ -99,5 +99,6 @@ grant execute on function public.create_online_match() to authenticated;
 grant execute on function public.join_online_match(text) to authenticated;
 grant execute on function public.start_online_match(uuid) to authenticated;
 grant execute on function public.play_online_card(uuid,text) to authenticated;
+grant select on public.matches to authenticated;
 
 do $$ begin alter publication supabase_realtime add table public.matches; exception when duplicate_object then null; end $$;
