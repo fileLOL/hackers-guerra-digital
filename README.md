@@ -25,13 +25,19 @@ npm run preview
 - **120 cartes:** 30 per facció (Phantom, Nexus, Onyx i Viridian), amb noms, costos, estadístiques, raresa i efectes.
 - **Col·lecció i constructor:** el progrés es desa a `localStorage`. La col·lecció comença amb 20 cartes i l'editor permet desar baralles de 20–40 cartes.
 - **Campanya i supervivència:** pantalles, missions i entrada a combats locals. La progressió narrativa entre missions, recompenses i generació d'onades roguelike encara no està connectada al motor.
-- **Multijugador:** no està operatiu. Hi ha dependència de Supabase, exemple d'entorn i migració inicial per perfils/partides. Encara cal crear el projecte i credencials, auth, matchmaking, sincronització realtime i validació autoritativa al servidor.
+- **Multijugador:** el codi de sales, autenticació anònima, sincronització realtime i duel online ja hi és. No estarà connectat al domini fins que creïs el projecte Supabase, apliquis les migracions i afegeixis les variables d'entorn a Vercel.
 
-## Preparar Supabase (per al multijugador)
+## Activar multijugador online (requereix projecte Supabase)
 
-1. Crea un projecte a Supabase i copia'n la URL i clau pública `anon` a `.env.local` (a partir de `.env.example`). No posis mai una clau `service_role` al client.
-2. Aplica `supabase/migrations/202612160001_init.sql` amb Supabase CLI o l'editor SQL.
-3. Implementa inici de sessió, cues de matchmaking, canal realtime, validació de torns i efectes al servidor i reconnexió. L'esquema és només scaffolding i les polítiques inicials no són un backend de joc complet.
+El mode online ara inclou accés anònim, sales amb codi, espera d'oponent per Realtime i un duel per torns amb les 120 cartes. El codi de joc i validació de torns corre a funcions SQL `security definer`; el client no pot actualitzar directament l'estat de la partida.
+
+1. Crea un projecte a [Supabase](https://supabase.com/dashboard). A **Authentication → Sign In / Providers**, activa **Anonymous sign-ins**.
+2. Des de la carpeta del projecte, aplica les migracions amb Supabase CLI: `npx supabase login`, `npx supabase link --project-ref EL_TEU_PROJECT_REF` i `npx supabase db push`. També pots executar, en ordre, els dos fitxers SQL de `supabase/migrations` a l'SQL Editor.
+3. Copia `.env.example` a `.env.local` i posa-hi **Project URL** i la clau pública **anon** (`sb_publishable_...` o `anon`). No posis mai la clau `service_role` o `secret` al client.
+4. Reinicia `npm run dev`. Ves a **Xarxa online**, crea una sala i comparteix el codi. L'oponent obre el mateix lloc, entra amb el codi i l'amfitrió inicia el duel.
+5. Per publicar amb el backend, afegeix `VITE_SUPABASE_URL` i `VITE_SUPABASE_ANON_KEY` a **Vercel → Project → Settings → Environment Variables** per a Production, després fes un redeploy.
+
+Si no hi ha variables, el joc les mostra com a falta de configuració; això és esperat fins que es creï el projecte Supabase. No comparteixis claus secretes al xat ni les posis al client.
 
 ## Pujar a GitHub
 
