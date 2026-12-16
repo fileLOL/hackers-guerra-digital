@@ -1,0 +1,10 @@
+create extension if not exists pgcrypto;
+create table if not exists public.profiles (id uuid primary key references auth.users(id) on delete cascade, handle text unique not null, xp integer not null default 0, created_at timestamptz not null default now());
+create table if not exists public.matches (id uuid primary key default gen_random_uuid(), status text not null default 'waiting' check (status in ('waiting','active','finished')), host_id uuid not null references auth.users(id), guest_id uuid references auth.users(id), state jsonb not null default '{}'::jsonb, created_at timestamptz not null default now());
+alter table public.profiles enable row level security; alter table public.matches enable row level security;
+create policy "Profiles readable" on public.profiles for select using (true);
+create policy "Users edit own profile" on public.profiles for update using (auth.uid() = id) with check (auth.uid() = id);
+create policy "Users create own profile" on public.profiles for insert with check (auth.uid() = id);
+create policy "Players read their matches" on public.matches for select using (auth.uid() = host_id or auth.uid() = guest_id);
+create policy "Authenticated users create matches" on public.matches for insert with check (auth.uid() = host_id);
+create policy "Players update their matches" on public.matches for update using (auth.uid() = host_id or auth.uid() = guest_id) with check (auth.uid() = host_id or auth.uid() = guest_id);
